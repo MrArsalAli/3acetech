@@ -1,0 +1,152 @@
+Project Blueprint: Animated Corporate Portfolio (Next.js 15 / Dev-Ready)
+1. Core Stack & Architecture
+
+Framework: Next.js 15 (App Router). Always use the latest stable version for optimal performance, SEO, and features.
+
+Styling: Tailwind CSS v4. The utility-first approach is perfect for rapid, responsive development.
+
+Animations: Motion (Framer Motion) as the primary library for React-native, declarative animations. For complex scroll-triggered sequences, optionally use GSAP with ScrollTrigger.
+
+Theme Management: next-themes for robust, flicker-free dark/light mode switching that persists user preference.
+
+2. Project Structure (Pages & Layouts)
+
+text
+src/app/
+├── layout.tsx                 # Root layout (Theme provider, fonts, meta tags)
+├── page.tsx                   # Homepage
+├── about/
+│   └── page.tsx               # About Us page
+├── services/
+│   └── page.tsx               # Services listing page
+├── work/
+│   └── page.tsx               # Portfolio/Case Studies page
+├── contact/
+│   └── page.tsx               # Contact page
+└── blog/ (Optional)
+    └── page.tsx               # Blog/Insights page
+3. Global Theme & Color System
+We will use CSS Custom Properties (CSS Variables) to define a global, semantic color palette, ensuring consistency and easy theming.
+
+Step 1: Define Theme Variables
+In your global CSS file (app/globals.css), define your light and dark themes using CSS variables on the :root and [data-theme='dark'] selectors. This is the single source of truth for all colors.
+
+css
+/* app/globals.css */
+@import "tailwindcss";
+
+:root {
+  /* Primary Brand Color & Variations */
+  --color-primary: 11 61 190; /* #0b3dbe in RGB format for Tailwind */
+  --color-primary-light: 61 107 255;
+  --color-primary-dark: 8 42 140;
+
+  /* Secondary Color (Derived from or complements primary) */
+  --color-secondary: 255 193 7; /* Example: Amber */
+
+  /* Neutral Colors for Backgrounds & Text */
+  --color-background: 255 255 255;
+  --color-foreground: 10 10 10;
+  --color-card: 248 250 252;
+  --color-border: 229 231 235;
+}
+
+[data-theme='dark'] {
+  --color-primary: 61 107 255; /* Lighter shade for dark mode */
+  --color-primary-light: 142 176 255;
+  --color-primary-dark: 11 61 190;
+  --color-secondary: 255 213 79;
+
+  --color-background: 10 10 10;
+  --color-foreground: 245 245 245;
+  --color-card: 30 30 30;
+  --color-border: 55 65 81;
+}
+Step 2: Integrate with Tailwind
+Extend your tailwind.config.js to use these CSS variables. This allows you to use bg-primary, text-secondary, border-border etc., throughout your site.
+
+javascript
+// tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  theme: {
+    extend: {
+      colors: {
+        primary: 'rgb(var(--color-primary) / <alpha-value>)',
+        'primary-light': 'rgb(var(--color-primary-light) / <alpha-value>)',
+        'primary-dark': 'rgb(var(--color-primary-dark) / <alpha-value>)',
+        secondary: 'rgb(var(--color-secondary) / <alpha-value>)',
+        background: 'rgb(var(--color-background) / <alpha-value>)',
+        foreground: 'rgb(var(--color-foreground) / <alpha-value>)',
+        card: 'rgb(var(--color-card) / <alpha-value>)',
+        border: 'rgb(var(--color-border) / <alpha-value>)',
+      },
+    },
+  },
+}
+Step 3: Setup Theme Provider
+Wrap your application with the next-themes provider in app/layout.tsx to handle theme switching.
+
+tsx
+// app/layout.tsx
+import './globals.css';
+import { ThemeProvider } from 'next-themes';
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <ThemeProvider attribute="data-theme" defaultTheme="light">
+          {children}
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
+4. Comprehensive Responsive Design Strategy
+Tailwind uses a mobile-first breakpoint system. This means unprefixed utilities (like text-center) apply to all screens, and prefixed utilities (like md:text-left) apply at that breakpoint and above.
+
+Core Principle: Design and build for mobile screens first, then enhance the layout for larger screens using responsive prefixes (sm:, md:, lg:, xl:, 2xl:).
+
+Key Breakpoints: Use the default breakpoints: sm (640px), md (768px), lg (1024px), xl (1280px), 2xl (1536px).
+
+Implementation Example:
+
+tsx
+// A responsive hero section
+<section className="px-4 py-16 md:py-24 lg:px-8">
+  <div className="container mx-auto">
+    <h1 className="text-4xl font-bold text-center md:text-5xl lg:text-6xl xl:text-7xl">
+      Your Headline
+    </h1>
+    <p className="mt-4 text-lg text-center text-gray-600 md:text-xl lg:mt-6 lg:text-2xl">
+      A responsive description that changes size.
+    </p>
+    <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+      <button className="w-full px-8 py-3 bg-primary text-white rounded-lg sm:w-auto">
+        Primary CTA
+      </button>
+      <button className="w-full px-8 py-3 border border-border rounded-lg sm:w-auto">
+        Secondary
+      </button>
+    </div>
+  </div>
+</section>
+5. Page Specifications & Animated Components
+Focus animations on enhancing user experience, not just decoration. Use Motion for component-level animations and page transitions.
+
+Page	Core Purpose	Key Animated Components
+Home (/)	Convert Visitors	Hero sequence (staggered text, parallax), stats (count-up), interactive service cards, client logo marquee.
+About (/about)	Build Trust	Timeline (scroll-triggered reveals), team cards (staggered fade-in on scroll).
+Services (/services)	Showcase Expertise	Sticky navigation, process steps (animate on view), service detail accordions.
+Work (/work)	Prove Results	Filterable masonry grid, project modals with smooth open/close.
+Contact (/contact)	Generate Leads	Form field focus animations, success/error state transitions.
+6. Dev-Ready Final Polish Checklist
+
+Accessibility: Ensure all animations respect prefers-reduced-motion. Add aria-label to interactive elements.
+
+Performance: Use next/image for optimized images. Lazy-load below-the-fold components with React.lazy or next/dynamic.
+
+SEO: Populate metadata object in each page.tsx. Generate sitemap.ts and robots.ts.
+
+Forms: Use a simple, reliable service like Formspark or FormSubmit for handling contact form submissions without a backend.
